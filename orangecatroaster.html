@@ -219,38 +219,41 @@
   @media (prefers-color-scheme: dark){ .home-link:active{background:#3d2c1a} }
 
 
-  /* result modal */
-  .modal-back{position:fixed;inset:0;background:rgba(38,22,8,.55);backdrop-filter:blur(3px);display:none;place-items:center;padding:12px;z-index:50}
+  /* result modal：整張成績表一屏看完，不捲動。
+     尺寸隨螢幕高度（dvh）縮放；還放不下時由 fitModal() 再等比縮小整張卡。 */
+  .modal-back{position:fixed;inset:0;background:rgba(38,22,8,.55);backdrop-filter:blur(3px);display:none;place-items:center;
+    padding:10px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:50;overflow:hidden}
   .modal-back.open{display:grid}
   .modal{
     background:linear-gradient(180deg,#fffaf0,#f8ecd2);color:var(--ink);width:100%;max-width:500px;
-    max-height:96dvh;overflow:auto;border-radius:26px;
-    padding:16px 20px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    border-radius:26px;padding:12px 18px;
     box-shadow:0 -12px 44px rgba(0,0,0,.35);text-align:center;animation:sheetUp .32s cubic-bezier(.2,.9,.3,1.15);
+    display:flex;flex-direction:column;transform-origin:center center;
   }
+  .modal>*{flex:none}
   @keyframes sheetUp{from{transform:translateY(46px);opacity:0}}
-  .modal .cat-face{width:min(124px,15dvh);margin:-4px auto 0}
-  .grade{font-family:"LXGW WenKai TC",serif;font-size:clamp(26px,4.6dvh,34px);font-weight:700;line-height:1.25;margin:2px 0}
+  .modal .cat-face{width:min(96px,12dvh);margin:-2px auto 0}
+  .grade{font-family:"LXGW WenKai TC",serif;font-size:clamp(23px,3.8dvh,32px);font-weight:700;line-height:1.22;margin:2px 0 0}
   .grade.perfect{color:#b97e10}.grade.pass{color:var(--green)}.grade.green-fail{color:#6d8a3a}.grade.burnt{color:#a3271b}
-  .cat-quote{font-size:14.5px;line-height:1.55;color:#5c422a;margin:3px 4px 8px}
-  .score-big{font-size:clamp(38px,7dvh,54px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
-  .score-big small{font-size:16px;color:var(--ink2);font-weight:700}
-  .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:11px 0 4px}
-  .result-grid .cell{background:rgba(255,255,255,.7);border:1.5px solid var(--line);border-radius:14px;padding:9px 4px}
+  .cat-quote{font-size:13.5px;line-height:1.45;color:#5c422a;margin:3px 4px 5px}
+  .score-big{font-size:clamp(33px,5.6dvh,48px);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+  .score-big small{font-size:15px;color:var(--ink2);font-weight:700}
+  .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 2px}
+  .result-grid .cell{background:rgba(255,255,255,.7);border:1.5px solid var(--line);border-radius:14px;padding:7px 4px}
   .result-grid .k{font-size:11.5px;font-weight:700;color:var(--ink2);letter-spacing:.08em}
-  .result-grid .v{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:2px}
-  .bean-swatch{display:inline-block;width:19px;height:19px;border-radius:50%;vertical-align:-4px;margin-right:5px;border:2px solid rgba(84,52,20,.4)}
-  .breakdown{margin:9px 0 3px;background:rgba(255,255,255,.65);border:1.5px solid var(--line);border-radius:16px;padding:9px 14px;font-size:13px;text-align:left}
-  .breakdown div{display:flex;justify-content:space-between;gap:10px;padding:3.5px 0;font-variant-numeric:tabular-nums}
+  .result-grid .v{font-size:15.5px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:1px;white-space:nowrap}
+  .bean-swatch{display:inline-block;width:17px;height:17px;border-radius:50%;vertical-align:-3px;margin-right:5px;border:2px solid rgba(84,52,20,.4)}
+  .breakdown{margin:7px 0 2px;background:rgba(255,255,255,.65);border:1.5px solid var(--line);border-radius:16px;padding:7px 13px;font-size:12.8px;line-height:1.42;text-align:left}
+  .breakdown div{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-variant-numeric:tabular-nums}
   .breakdown b{white-space:nowrap}
-  .recommend{margin:9px 0 3px;background:#fff;border:1.5px dashed #d8b878;border-radius:16px;padding:11px 14px;font-size:13.5px;line-height:1.55;text-align:left}
+  .recommend{margin:7px 0 2px;background:#fff;border:1.5px dashed #d8b878;border-radius:16px;padding:9px 13px;font-size:13px;line-height:1.48;text-align:left}
   .recommend b{color:var(--persimmon)}
-  .recommend ul{margin:7px 0 2px;padding-left:19px}
-  .recommend li{margin:3px 0}
+  .recommend ul{margin:4px 0 1px;padding-left:18px}
+  .recommend li{margin:2px 0}
   .recommend a{color:var(--indigo);font-weight:900}
-  .modal-btns{display:grid;gap:8px;margin-top:12px}
-  .btn-primary{min-height:50px;border:none;border-radius:16px;background:linear-gradient(180deg,#e8853a,#d95d39);color:#fff;font-size:18px;font-weight:900;letter-spacing:.05em;box-shadow:0 8px 20px rgba(217,93,57,.38)}
-  .btn-ghost{min-height:44px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-weight:800;font-size:14.5px;padding:8px 6px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+  .modal-btns{display:grid;grid-template-columns:1.55fr 1fr;gap:8px;margin-top:10px}
+  .btn-primary{min-height:48px;border:none;border-radius:16px;background:linear-gradient(180deg,#e8853a,#d95d39);color:#fff;font-size:17px;font-weight:900;letter-spacing:.04em;line-height:1.25;padding:6px 8px;box-shadow:0 8px 20px rgba(217,93,57,.38)}
+  .btn-ghost{min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-weight:800;font-size:14.5px;padding:8px 6px;display:flex;align-items:center;justify-content:center;text-decoration:none}
   .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(16px);background:var(--ink);color:#fff7e8;font-weight:700;font-size:14px;padding:11px 20px;border-radius:999px;z-index:60;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 26px rgba(0,0,0,.3);max-width:92vw;text-align:center}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -289,22 +292,23 @@
     .ctl input[type=range]{height:26px}
     .presets{gap:4px} .presets button{min-height:26px;font-size:11.5px}
     .hint-line{display:none}
-    .modal{padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
-    .modal .cat-face{width:min(88px,11dvh)}
-    .grade{font-size:26px}
-    .cat-quote{font-size:13.5px;margin:2px 2px 6px}
-    .score-big{font-size:40px}
-    .result-grid{gap:7px;margin:8px 0 3px}
-    .result-grid .cell{padding:6px 3px}
-    .result-grid .v{font-size:15px}
-    .breakdown{font-size:12.5px;padding:7px 12px}
-    .breakdown div{padding:2px 0}
-    .recommend{font-size:13px;line-height:1.5;padding:9px 12px}
-    .recommend ul{margin:4px 0 1px}
-    .recommend li{margin:2px 0}
-    .modal-btns{gap:7px;margin-top:10px}
-    .btn-primary{min-height:46px;font-size:16px}
-    .btn-ghost{min-height:40px;font-size:13.5px}
+    .modal{padding:10px 14px}
+    .modal .cat-face{width:min(64px,9dvh)}
+    .grade{font-size:clamp(21px,3.6dvh,26px)}
+    .cat-quote{font-size:12.5px;line-height:1.4;margin:2px 2px 4px}
+    .score-big{font-size:clamp(30px,5.2dvh,40px)}
+    .result-grid{gap:7px;margin:6px 0 2px}
+    .result-grid .cell{padding:5px 3px;border-radius:12px}
+    .result-grid .k{font-size:11px}
+    .result-grid .v{font-size:14px}
+    .breakdown{font-size:11.8px;line-height:1.4;padding:6px 11px;margin:6px 0 2px}
+    .breakdown div{padding:1.5px 0}
+    .recommend{font-size:12px;line-height:1.42;padding:7px 11px;margin:6px 0 2px}
+    .recommend ul{margin:3px 0 1px;padding-left:16px}
+    .recommend li{margin:1px 0}
+    .modal-btns{gap:7px;margin-top:8px}
+    .btn-primary{min-height:46px;font-size:15px}
+    .btn-ghost{min-height:46px;font-size:13.5px}
   }
   @media (max-width:380px){
     .stat b{font-size:13px} .stat span{font-size:9px}
@@ -364,6 +368,37 @@
     .footer-row{margin-top:6px}
     .home-link{min-height:32px;font-size:13px;padding:5px 12px}
     .home-link svg{width:15px;height:15px}
+  }
+  /* 成績表：矮螢幕再收緊，整張一屏看完 */
+  @media (max-height:640px){
+    .modal-back{padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .modal{padding:8px 13px}
+    .modal .cat-face{width:min(48px,8dvh)}
+    .grade{font-size:21px}
+    .cat-quote{font-size:12px;line-height:1.35;margin:1px 2px 3px}
+    .score-big{font-size:28px}
+    .result-grid{margin:5px 0 1px}
+    .result-grid .cell{padding:4px 3px}
+    .result-grid .v{font-size:13.5px}
+    .breakdown{font-size:11.3px;padding:5px 10px;margin:5px 0 1px}
+    .recommend{font-size:11.5px;line-height:1.38;padding:6px 10px;margin:5px 0 1px}
+    .modal-btns{margin-top:7px}
+    .btn-primary{min-height:42px;font-size:14.5px}
+    .btn-ghost{min-height:42px;font-size:13px}
+  }
+  /* 成績表：橫向手機改左右兩欄，高度不夠也不用滑 */
+  @media (orientation:landscape) and (max-height:540px){
+    .modal{max-width:min(820px,98vw);display:grid;column-gap:14px;row-gap:5px;align-content:center;
+      grid-template-columns:.9fr 1.1fr;
+      grid-template-areas:"cat breakdown" "grade breakdown" "quote recommend" "score recommend" "grid btns"}
+    .modal .cat-face{grid-area:cat;width:52px}
+    .grade{grid-area:grade}
+    .cat-quote{grid-area:quote;margin:0 2px}
+    .score-big{grid-area:score}
+    .result-grid{grid-area:grid;margin:2px 0 0}
+    .breakdown{grid-area:breakdown;margin:0;align-self:start}
+    .recommend{grid-area:recommend;margin:0;align-self:start}
+    .modal-btns{grid-area:btns;margin:0;align-self:end}
   }
   @media (prefers-reduced-motion: reduce){
     .drop-btn.near,.bean-wrap.pop,.modal{animation:none}
@@ -1068,13 +1103,34 @@ function finish(auto,autoWhy){
     +"<div><span>控火平順度"+(smokeT>1?"（悶煙 "+smokeT.toFixed(0)+" 秒）":spikeT>1?"（升溫過快 "+spikeT.toFixed(0)+" 秒）":"")+"</span><b>"+Math.round(smoothScore)+" / 100</b></div>"
     +"<div><span>"+tip+"</span></div>";
   els.recommend.innerHTML=recommendHTML(r,kind);
+  var modalEl=els.modalBack.querySelector(".modal");
+  if(modalEl){ modalEl.style.transform=""; modalEl.style.animation=""; }
   els.modalBack.classList.add("open");
+  requestAnimationFrame(fitModal); /* 成績表整張縮進一屏，不用往下滑 */
   var t0=performance.now();
   (function countUp(now){
     var f=clamp((now-t0)/700,0,1);
     els.scoreNum.textContent=Math.round(score*(1-Math.pow(1-f,3)));
     if(f<1&&state==="result") requestAnimationFrame(countUp);
   })(t0);
+}
+/* 成績表一屏看完：CSS 已依螢幕高度縮放，仍超過可視高度時整張等比縮小。
+   卡片本身不設高度上限、不裁切，量到的就是完整高度，縮完剛好置中一屏。 */
+function fitModal(){
+  if(!els.modalBack.classList.contains("open")) return;
+  var m=els.modalBack.querySelector(".modal");
+  if(!m) return;
+  m.style.transform="";
+  var cs=window.getComputedStyle(els.modalBack);
+  var availH=els.modalBack.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  var availW=els.modalBack.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  var h=m.offsetHeight,w=m.offsetWidth;
+  if(!h||!w||availH<=0||availW<=0) return;
+  var s=Math.min(1,availH/h,availW/w);
+  if(s<0.999){
+    m.style.animation="none"; /* 避免進場動畫的 transform 蓋掉縮放 */
+    m.style.transform="scale("+Math.max(s,0.5).toFixed(4)+")";
+  }
 }
 function closeModal(){
   els.modalBack.classList.remove("open");
@@ -1181,7 +1237,7 @@ els.soundBtn.addEventListener("click",function(){
   renderSoundBtn();
   toast(soundOn?"音效開：聽一爆聲抓時機":"音效關：靠豆色與曲線決勝負");
 });
-function refit(){ sizeCanvas(); drawChart(); }
+function refit(){ sizeCanvas(); drawChart(); fitModal(); }
 window.addEventListener("resize",refit);
 window.addEventListener("orientationchange",function(){ setTimeout(refit,120); });
 if(window.visualViewport) window.visualViewport.addEventListener("resize",refit);
