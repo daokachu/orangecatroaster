@@ -199,10 +199,17 @@
   .hint-line{grid-area:hint;font-size:13px;font-weight:700;color:var(--ink2);text-align:center;min-height:1.45em;padding:0 4px}
   .hint-line b{color:var(--persimmon)}
 
-  /* 回官網按鈕（頁面最下方） */
+  /* 回官網按鈕（頁面最下方）＋右下角累積遊戲次數（小字） */
+  .footer-row{flex:none;display:flex;align-items:center;gap:10px;margin-top:9px}
+  .play-count{
+    flex:none;text-align:right;font-size:10.5px;font-weight:700;line-height:1.4;
+    color:var(--ink2);letter-spacing:.06em;white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
+  .play-count b{font-size:12.5px}
+  @media (prefers-color-scheme: dark){ .play-count{color:#c8a87e} }
   .home-link{
-    flex:none;display:flex;align-items:center;justify-content:center;gap:8px;
-    min-height:42px;margin-top:9px;padding:8px 16px;border-radius:999px;
+    flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+    min-height:42px;padding:8px 16px;border-radius:999px;
     border:1.5px solid var(--line);background:var(--paper2);color:inherit;
     font-size:15px;font-weight:900;letter-spacing:.06em;text-decoration:none;
     box-shadow:0 4px 14px rgba(84,52,20,.12);-webkit-tap-highlight-color:transparent;
@@ -336,7 +343,8 @@
     .ctl input[type=range]{height:28px}
     .presets button{min-height:26px;font-size:11px}
     .hint-line{font-size:12px}
-    .home-link{min-height:36px;margin-top:7px;font-size:14px;padding:6px 14px}
+    .footer-row{margin-top:7px}
+    .home-link{min-height:36px;font-size:14px;padding:6px 14px}
   }
   /* landscape phones: order on the left, stage fills the rest */
   @media (orientation:landscape) and (max-height:540px){
@@ -354,7 +362,8 @@
     .controls{grid-template-columns:1fr 1fr}
     .drum{width:min(100%,34cqh)}
     .drop-btn{width:min(100%,36cqh,150px)}
-    .home-link{min-height:32px;margin-top:6px;font-size:13px;padding:5px 12px}
+    .footer-row{margin-top:6px}
+    .home-link{min-height:32px;font-size:13px;padding:5px 12px}
     .home-link svg{width:15px;height:15px}
   }
   @media (prefers-reduced-motion: reduce){
@@ -492,10 +501,13 @@
 
   </div>
 
-  <a class="home-link" href="https://daokachu.com/" target="_blank" rel="noopener">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#d95d39" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M9.5 20v-6h5v6"/></svg>
-    回逗珈手官網
-  </a>
+  <div class="footer-row">
+    <a class="home-link" href="https://daokachu.com/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#d95d39" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M9.5 20v-6h5v6"/></svg>
+      回逗珈手官網
+    </a>
+    <div class="play-count" aria-label="全站累積遊戲次數">全站累積遊戲<br><b id="playCountNum">—</b> 次</div>
+  </div>
 </div>
 
 <div class="modal-back" id="modalBack">
@@ -580,6 +592,36 @@ var HALF=2.5, T_START=194, T_MIN=194, T_MAX=230, SPEED=3.6, DELAY=2.5;
 var state="idle"; /* idle | roasting | result */
 var order=null, lastRoastIdx=-1;
 var round=0, wins=0, streak=0, bestScore=0;
+/* 全站累積遊戲次數：Apps Script 計數，不同手機一起累積。
+   開頁 action=get 讀總數；完成一鍋 action=inc 加一並回新總數。
+   失敗保留上次數字、不擋遊戲；絕對網址讓匯出 HTML / GitHub 公開頁也能呼叫。 */
+var playCount=null;
+var COUNT_URL="https://script.google.com/macros/s/AKfycbyAILhHJCxPA8wOYGCpMc6qmqmVYVtPXq3s0mOR7bhMZ_MaXMu8lssaqfZSvVAAORzG/exec";
+function fetchPlayCount(action){
+  if(!window.fetch) return;
+  var controller=null,timer=null;
+  try{
+    controller=new AbortController();
+    timer=setTimeout(function(){controller.abort();},10000);
+  }catch(e){}
+  fetch(COUNT_URL+"?action="+action,{
+    method:"GET",cache:"no-store",credentials:"omit",redirect:"follow",
+    signal:controller?controller.signal:undefined
+  }).then(function(res){
+    if(!res.ok) throw new Error("count "+res.status);
+    return res.json();
+  }).then(function(data){
+    var n=data?Number(data.count):NaN;
+    if(isFinite(n)&&n>=0){
+      n=Math.floor(n);
+      if(playCount===null||n>playCount) playCount=n; /* 只進不退，避免慢回的舊數字蓋掉新數字 */
+      renderStats();
+    }
+  }).catch(function(){ /* 讀不到就保留上次數字，遊戲照玩 */ })
+  .then(function(){ if(timer) clearTimeout(timer); });
+}
+function loadPlayCount(){ fetchPlayCount("get"); }
+function bumpPlayCount(){ fetchPlayCount("inc"); }
 var temp=T_START, ror=8.5, devRoast=0, devReal=0;
 var fireSet=55, fireEff=55, dampSet=40, dampEff=40;
 var hist=[], histTimer=0, smokeT=0, spikeT=0, stallT=0;
@@ -872,6 +914,7 @@ function renderStats(){
   $("statStreak").textContent=streak+" 連勝";
   $("statWins").textContent=wins+" 鍋";
   $("statBest").textContent=bestScore>0?bestScore:"—";
+  $("playCountNum").textContent=playCount===null?"—":playCount.toLocaleString("zh-TW");
 }
 
 /* ============ 讀數與提示 ============ */
@@ -991,6 +1034,7 @@ function finish(auto,autoWhy){
   }
   var passed=(kind==="perfect"||kind==="pass");
   if(passed){ wins++; streak++; }else{ streak=0; }
+  bumpPlayCount(); /* 完成一鍋，全站累積遊戲次數 +1（finish 只會進來一次） */
 
   /* 評分：準度 700 + 發展時間 200 + 控火平順 100 */
   var tempScore=inZone?700-(dist/HALF)*220:Math.max(0,300-Math.max(0,dist-HALF)*85);
@@ -1212,6 +1256,7 @@ if(document.fonts&&document.fonts.ready) document.fonts.ready.then(refit);
 /* ============ 啟動 ============ */
 renderSoundBtn();
 newCustomer();
+loadPlayCount(); /* 開頁讀全站累積次數 */
 sizeCanvas();
 setTimeout(function(){ sizeCanvas(); drawChart(); },350);
 requestAnimationFrame(tick);
