@@ -76,7 +76,7 @@
   .order .who{font-size:12px;font-weight:700;letter-spacing:.18em;color:#9a7414;padding-right:92px}
   .order .quote{font-family:"LXGW WenKai TC","Noto Sans TC",serif;font-weight:700;font-size:clamp(19px,5.4vw,25px);line-height:1.3;margin:2px 0 7px}
   .order .chips{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
-  .chip{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.65);border:1.5px solid rgba(154,116,20,.45);color:#6b4e08}
+  .chip{font-size:18px;line-height:1.15;font-weight:700;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.65);border:1.5px solid rgba(154,116,20,.45);color:#6b4e08}
   .chip.hot{background:#d95d39;border-color:#d95d39;color:#fff}
   .chip.match{background:#5d7d3a;border-color:#5d7d3a;color:#fff}
   .reroll{
@@ -123,10 +123,10 @@
   .temp-num.inzone{color:var(--green)} .temp-num.over{color:#a3271b}
   .stage-label{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;background:var(--indigo);border-radius:999px;padding:4px 12px;transition:background .3s;white-space:nowrap}
   .stage-label.crack{background:var(--persimmon)} .stage-label.danger{background:#a3271b} .stage-label.good{background:var(--green)}
-  .meters{grid-row:4;margin-top:7.25px;font-size:12px;color:var(--ink2);font-weight:700;line-height:1.17;font-variant-numeric:tabular-nums}
-  .meters>div{display:flex;align-items:baseline;justify-content:space-between;gap:6px;white-space:nowrap}
+  .meters{grid-row:4;margin-top:7.25px;font-size:18px;color:var(--ink2);font-weight:700;line-height:1.08;font-variant-numeric:tabular-nums}
+  .meters>div{display:flex;align-items:baseline;justify-content:space-between;gap:3px;white-space:nowrap}
   .meters .m-v{color:var(--ink);font-weight:900}
-  .meters .time{font-size:17px;color:var(--ink);font-weight:900}
+  .meters .time{font-size:25.5px;color:var(--ink);font-weight:900}
   /* 五紅點（爆聲密集度，一爆到二爆共用）移到咖啡豆正下方：
      置中貼在豆子圓框下緣外，不佔版面高度，手機滿版不變 */
   .drum>.crack-dots{position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);z-index:5;
@@ -134,8 +134,10 @@
     background:rgba(255,250,240,.92);border:1px solid var(--line);box-shadow:0 3px 9px rgba(84,52,20,.22)}
   .crack-dots i{width:9px;height:9px;flex:none;border-radius:50%;background:#e6d3ab;transition:background .15s,transform .15s,box-shadow .15s}
   .crack-dots i.on{background:var(--persimmon);transform:scale(1.25);box-shadow:0 0 7px rgba(217,93,57,.8)}
-  /* 咖啡豆移到開始烘豆按鈕上方（與按鈕共用 side 區、靠上對齊，
-     輕微疊住按鈕上緣），中間整列讓給放大的升溫曲線圖 */
+  /* 咖啡豆移到開始烘豆按鈕上方（與按鈕共用 side 區，
+     輕微疊住按鈕上緣），中間整列讓給放大的升溫曲線圖。
+     手機直式：豆子＋下方五紅點整塊與左邊火力卡橫向置中對齊，
+     由 alignDrum() 量火力卡中心後以 margin-top 對齊（見下方 JS） */
   .drum{grid-area:side;position:relative;width:min(47%,94px);aspect-ratio:1;margin:0;justify-self:center;align-self:start;z-index:4;pointer-events:none}
   .drum-ring{
     position:absolute;inset:0;border-radius:50%;
@@ -184,9 +186,9 @@
     display:flex;flex-direction:column;justify-content:space-between}
   .ctl>*{flex:none}
   .ctl-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
-  .ctl-head .name{font-weight:900;font-size:15px;display:inline-flex;align-items:center;gap:6px}
-  .ctl-head .name svg{width:18px;height:18px}
-  .ctl-head .set{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
+  .ctl-head .name{font-weight:900;font-size:22.5px;display:inline-flex;align-items:center;gap:6px}
+  .ctl-head .name svg{width:27px;height:27px}
+  .ctl-head .set{font-size:25.5px;font-weight:900;font-variant-numeric:tabular-nums}
   .ctl-head .eff{font-size:11px;font-weight:700;color:var(--ink2);text-align:right;line-height:1.35}
   .ctl-head .eff b{color:var(--ink);font-variant-numeric:tabular-nums}
   .ctl input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;margin:0;touch-action:pan-y}
@@ -293,25 +295,27 @@
     .brand .bean-dot{width:23px;height:23px}
     .topbar{padding-bottom:4px}
     .sound-btn{min-height:30px;padding:4px 11px;font-size:13px}
-    .stats{gap:5px;margin-bottom:6px}
+    .stats{gap:5px;margin-bottom:4px}
+    .footer-row{margin-top:6px}
     .stat{padding:4px 2px;border-radius:11px;gap:3px} .stat b{font-size:14.5px} .stat span{font-size:10px}
-    .order{padding:8px 12px 7px;margin:5px 1px 7px}
+    .order{padding:7px 12px 6px;margin:4px 1px 6px}
     .order .who{font-size:10.5px}
-    .order .quote{font-size:17px;margin:1px 0 6px}
-    .order .chips{gap:5px} .chip{font-size:11.5px;padding:3.5px 8px}
+    .order .quote{font-size:17px;margin:1px 0 4px}
+    .order .chips{gap:5px} .chip{font-size:17.25px;padding:3px 11px}
     .reroll{min-height:28px;font-size:12px;padding:3px 9px}
-    .stage{padding:8px 11px 7px;border-radius:22px;column-gap:8px;row-gap:3px;
+    .stage{padding:8px 11px 7px;border-radius:22px;column-gap:8px;row-gap:2px;
+      grid-template-columns:minmax(0,23fr) minmax(0,23fr) minmax(0,10.35fr) minmax(0,10.35fr) minmax(0,16.65fr) minmax(0,16.65fr);
       grid-template-rows:auto auto auto minmax(auto,272px);
       grid-template-areas:"head head curve curve curve curve"
         "cat cat cat cat cat cat" "gauge gauge gauge gauge gauge gauge"
         "controls controls controls controls side side"}
-    .stage-head{padding:8px 9px;border-radius:14px}
+    .stage-head{padding:8px 7px;border-radius:14px}
     .stage-head>div:first-child{gap:6.9px}
     .drum{width:min(64%,72px)}
     .drum-ring{border-width:6px}
     .drop-btn{width:min(96%,106px)}
     .stage-label{font-size:11.5px;padding:3px 9px}
-    .meters{font-size:11px;line-height:1.13;margin-top:5.64px} .meters .time{font-size:15.5px}
+    .meters{font-size:16.5px;line-height:1.05;margin-top:4px} .meters .time{font-size:23.25px}
     .cat-row{min-height:34px} .cat-peek{width:38px}
     .cat-say{font-size:11.5px;line-height:1.35;padding:4px 8px}
     .gauge-track{height:12px}
@@ -320,10 +324,10 @@
     .controls{gap:6px}
     .curve-head{display:none}
     .ctl{padding:4px 9px;border-radius:13px}
-    .ctl-head .name{font-size:14px} .ctl-head .name svg{width:16px;height:16px}
-    .ctl-head .set{font-size:15px}
+    .ctl-head .name{font-size:21px} .ctl-head .name svg{width:24px;height:24px}
+    .ctl-head .set{font-size:22.5px}
     .ctl-head .eff{display:none}
-    .ctl input[type=range]{height:26px}
+    .ctl input[type=range]{height:24px}
     .presets{gap:4px} .presets button{min-height:25px;font-size:11.5px}
     .hint-line{display:none}
     .modal{padding:10px 14px}
@@ -346,7 +350,7 @@
   }
   @media (max-width:380px){
     .stat b{font-size:13px} .stat span{font-size:9px}
-    .meters{font-size:10.5px}
+    .meters{font-size:15.75px}
   }
   /* wide screens: 文字區:曲線仍 40:60；火力/風門並排，
      咖啡豆疊在開始烘豆按鈕上方（side 區靠上） */
@@ -384,13 +388,13 @@
     .stage-head{padding:7px 9px}
     .stage-head>div:first-child{gap:5.75px}
     .temp-num{font-size:clamp(23px,7cqw,29px)}
-    .meters{line-height:1.05;margin-top:4.03px} .meters .time{font-size:14.5px}
+    .meters{line-height:1.02;margin-top:3px} .meters .time{font-size:21.75px}
     .cat-row{min-height:30px} .cat-peek{display:none}
     .cat-say{font-size:12px;padding:4px 9px;border-radius:11px}
     .gauge-labels{margin-top:3px;font-size:10.5px}
     .curve-head{display:none}
     .ctl{padding:6px 9px 5px}
-    .ctl-head .name{font-size:14px} .ctl-head .set{font-size:15px}
+    .ctl-head .name{font-size:21px} .ctl-head .set{font-size:22.5px}
     .ctl input[type=range]{height:28px}
     .presets button{min-height:26px;font-size:11px}
     .hint-line{font-size:12px}
@@ -414,7 +418,7 @@
     .stage-head>div:first-child{gap:4.6px}
     .temp-num{font-size:clamp(22px,5.5cqw,27px)}
     .stage-label{font-size:11px;padding:2px 8px}
-    .meters{font-size:10.5px;line-height:1.05;margin-top:2.42px} .meters .time{font-size:13.5px}
+    .meters{font-size:15.75px;line-height:1.02;margin-top:2px} .meters .time{font-size:20.25px}
     .crack-dots i{width:7px;height:7px}
     .drum>.crack-dots{padding:2px 6px;gap:3px}
     .cat-row{display:none}
@@ -625,7 +629,7 @@
       <button class="btn-primary" id="primaryBtn" type="button">下一位客人（隨機焙度）</button>
       <a class="btn-ghost" href="https://daokachu.com/" target="_blank" rel="noopener">回官網逛逛</a>
     </div>
-    <div class="result-foot">逗珈手咖啡 · 接單鮮烘，新鮮喝得到<br><a href="https://daokachu.com/" target="_blank" rel="noopener">daokachu.com</a> · 版次 202612271349<br>快速下單 JSON 版次：<span id="menuVersion">待確認</span></div>
+    <div class="result-foot">逗珈手咖啡 · 接單鮮烘，新鮮喝得到<br><a href="https://daokachu.com/" target="_blank" rel="noopener">daokachu.com</a> · 版次 202612271411<br>快速下單 JSON 版次：<span id="menuVersion">待確認</span></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -1389,7 +1393,23 @@ els.soundBtn.addEventListener("click",function(){
   renderSoundBtn();
   toast(soundOn?"音效開：聽一爆聲抓時機":"音效關：靠豆色與曲線決勝負");
 });
-function refit(){ sizeCanvas(); drawChart(); fitModal(); }
+function alignDrum(){
+  /* 右邊發煙豆子＋下方一爆狀態五紅點整塊，與左邊火力卡橫向置中對齊（中心同一水平線）：
+     量火力卡中心，把豆子區塊中心對齊它，只動 margin-top，其他版面不變。
+     寬螢幕（side 跨三列）與橫向矮螢幕維持原靠上版面，不套用。 */
+  if(window.matchMedia("(min-width:700px)").matches||
+     window.matchMedia("(orientation:landscape) and (max-height:540px)").matches){
+    els.drum.style.marginTop="";return;
+  }
+  var fire=document.querySelector(".ctl.fire");
+  if(!fire)return;
+  els.drum.style.marginTop="0px";
+  var f=fire.getBoundingClientRect(),d=els.drum.getBoundingClientRect(),dots=els.crackDots.getBoundingClientRect();
+  var blockH=dots.bottom-d.top; /* 豆子＋五紅點整塊高 */
+  var offset=(f.top+f.height/2)-d.top-blockH/2;
+  els.drum.style.marginTop=clamp(offset,-10,60)+"px";
+}
+function refit(){ alignDrum(); sizeCanvas(); drawChart(); fitModal(); }
 var refitTimer=null;
 function refitDebounced(){ clearTimeout(refitTimer); refitTimer=setTimeout(refit,120); }
 window.addEventListener("resize",refitDebounced);
@@ -1400,10 +1420,11 @@ if(document.fonts&&document.fonts.ready) document.fonts.ready.then(refit);
 /* ============ 啟動 ============ */
 renderSoundBtn();
 newCustomer();
+alignDrum(); /* 豆子＋五紅點與火力卡置中對齊 */
 loadPlayCount(); /* 開頁讀全站累積次數 */
 loadMenu(); /* 開頁讀快速下單商品 JSON：成績表推薦商品＋最下方 JSON 版次用同一份 */
 sizeCanvas();
-setTimeout(function(){ sizeCanvas(); drawChart(); },350);
+setTimeout(function(){ alignDrum(); sizeCanvas(); drawChart(); },350);
 requestAnimationFrame(tick);
 })();
 </script>
