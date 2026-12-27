@@ -76,7 +76,8 @@
   .order .who{font-size:12px;font-weight:700;letter-spacing:.18em;color:#9a7414;padding-right:92px}
   .order .quote{font-family:"LXGW WenKai TC","Noto Sans TC",serif;font-weight:700;font-size:clamp(19px,5.4vw,25px);line-height:1.3;margin:2px 0 7px}
   .order .chips{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
-  .chip{font-size:18px;line-height:1.15;font-weight:700;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.65);border:1.5px solid rgba(154,116,20,.45);color:#6b4e08}
+  /* 上方客人需求標籤列：字體縮小 15%（18→15.3px；手機 17.25→14.66px） */
+  .chip{font-size:15.3px;line-height:1.15;font-weight:700;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.65);border:1.5px solid rgba(154,116,20,.45);color:#6b4e08}
   .chip.hot{background:#d95d39;border-color:#d95d39;color:#fff}
   .chip.match{background:#5d7d3a;border-color:#5d7d3a;color:#fff}
   .reroll{
@@ -123,7 +124,8 @@
   .temp-num.inzone{color:var(--green)} .temp-num.over{color:#a3271b}
   .stage-label{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;background:var(--indigo);border-radius:999px;padding:4px 12px;transition:background .3s;white-space:nowrap}
   .stage-label.crack{background:var(--persimmon)} .stage-label.danger{background:#a3271b} .stage-label.good{background:var(--green)}
-  .meters{grid-row:4;margin-top:7.25px;font-size:18px;color:var(--ink2);font-weight:700;line-height:1.08;font-variant-numeric:tabular-nums}
+  /* 發展時間／升溫率／DTR 行距增加 10%（各斷點 line-height 皆 ×1.1） */
+  .meters{grid-row:4;margin-top:7.25px;font-size:18px;color:var(--ink2);font-weight:700;line-height:1.188;font-variant-numeric:tabular-nums}
   .meters>div{display:flex;align-items:baseline;justify-content:space-between;gap:3px;white-space:nowrap}
   .meters .m-v{color:var(--ink);font-weight:900}
   .meters .time{font-size:25.5px;color:var(--ink);font-weight:900}
@@ -191,7 +193,9 @@
   .ctl-head .set{font-size:25.5px;font-weight:900;font-variant-numeric:tabular-nums}
   .ctl-head .eff{font-size:11px;font-weight:700;color:var(--ink2);text-align:right;line-height:1.35}
   .ctl-head .eff b{color:var(--ink);font-variant-numeric:tabular-nums}
-  .ctl input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;margin:0;touch-action:pan-y}
+  /* 火力／風門標籤列與調整橫條間距縮小 10%：橫條上移約該間距的 10%
+     （寬螢幕約 3.6px、手機約 1.3px，見各斷點覆寫），其餘位置不動 */
+  .ctl input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;margin:0;touch-action:pan-y;transform:translateY(-3.6px)}
   .ctl input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:7px;border:1px solid rgba(84,52,20,.45)}
   .ctl.fire input::-webkit-slider-runnable-track{background:linear-gradient(90deg,#5a2c14,#c94f1e 55%,#ff7a2f 80%,#ffc93c)}
   .ctl.damper input::-webkit-slider-runnable-track{background:linear-gradient(90deg,#23343d,#3d6b82 60%,#8fd8f2)}
@@ -301,7 +305,7 @@
     .order{padding:7px 12px 6px;margin:4px 1px 6px}
     .order .who{font-size:10.5px}
     .order .quote{font-size:17px;margin:1px 0 4px}
-    .order .chips{gap:5px} .chip{font-size:17.25px;padding:3px 11px}
+    .order .chips{gap:5px} .chip{font-size:14.66px;padding:3px 11px}
     .reroll{min-height:28px;font-size:12px;padding:3px 9px}
     .stage{padding:8px 11px 7px;border-radius:22px;column-gap:8px;row-gap:2px;
       grid-template-columns:minmax(0,23fr) minmax(0,23fr) minmax(0,10.35fr) minmax(0,10.35fr) minmax(0,16.65fr) minmax(0,16.65fr);
@@ -315,7 +319,7 @@
     .drum-ring{border-width:6px}
     .drop-btn{width:min(96%,106px)}
     .stage-label{font-size:11.5px;padding:3px 9px}
-    .meters{font-size:16.5px;line-height:1.05;margin-top:4px} .meters .time{font-size:23.25px}
+    .meters{font-size:16.5px;line-height:1.155;margin-top:4px} .meters .time{font-size:23.25px}
     .cat-row{min-height:34px} .cat-peek{width:38px}
     .cat-say{font-size:11.5px;line-height:1.35;padding:4px 8px}
     .gauge-track{height:12px}
@@ -327,7 +331,7 @@
     .ctl-head .name{font-size:21px} .ctl-head .name svg{width:24px;height:24px}
     .ctl-head .set{font-size:22.5px}
     .ctl-head .eff{display:none}
-    .ctl input[type=range]{height:24px}
+    .ctl input[type=range]{height:24px;transform:translateY(-1.3px)}
     .presets{gap:4px} .presets button{min-height:25px;font-size:11.5px}
     .hint-line{display:none}
     .modal{padding:10px 14px}
@@ -373,7 +377,7 @@
   }
   /* tall screens get the extra explanations back */
   @media (min-height:800px){ .order .mech{display:block} }
-  @media (min-height:920px) and (min-width:700px){ .ctl-note{display:block} }
+  @media (min-height:920px) and (min-width:700px){ .ctl-note{display:block} .ctl input[type=range]{transform:translateY(-1.8px)} }
   /* short screens (small phones, in-app chrome): squeeze, never scroll */
   @media (max-height:700px){
     .topbar{padding-bottom:5px}
@@ -388,14 +392,14 @@
     .stage-head{padding:7px 9px}
     .stage-head>div:first-child{gap:5.75px}
     .temp-num{font-size:clamp(23px,7cqw,29px)}
-    .meters{line-height:1.02;margin-top:3px} .meters .time{font-size:21.75px}
+    .meters{line-height:1.122;margin-top:3px} .meters .time{font-size:21.75px}
     .cat-row{min-height:30px} .cat-peek{display:none}
     .cat-say{font-size:12px;padding:4px 9px;border-radius:11px}
     .gauge-labels{margin-top:3px;font-size:10.5px}
     .curve-head{display:none}
     .ctl{padding:6px 9px 5px}
     .ctl-head .name{font-size:21px} .ctl-head .set{font-size:22.5px}
-    .ctl input[type=range]{height:28px}
+    .ctl input[type=range]{height:28px;transform:translateY(-1px)}
     .presets button{min-height:26px;font-size:11px}
     .hint-line{font-size:12px}
     .footer-row{margin-top:7px}
@@ -418,14 +422,14 @@
     .stage-head>div:first-child{gap:4.6px}
     .temp-num{font-size:clamp(22px,5.5cqw,27px)}
     .stage-label{font-size:11px;padding:2px 8px}
-    .meters{font-size:15.75px;line-height:1.02;margin-top:2px} .meters .time{font-size:20.25px}
+    .meters{font-size:15.75px;line-height:1.122;margin-top:2px} .meters .time{font-size:20.25px}
     .crack-dots i{width:7px;height:7px}
     .drum>.crack-dots{padding:2px 6px;gap:3px}
     .cat-row{display:none}
     .hint-line{display:none}
     .controls{grid-template-columns:1fr 1fr;grid-template-rows:1fr}
     .ctl{padding:6px 9px 5px}
-    .ctl input[type=range]{height:24px}
+    .ctl input[type=range]{height:24px;transform:translateY(-1.6px)}
     .presets button{min-height:24px}
     .drum{width:min(30%,42px);align-self:start;margin-bottom:0}
     .drum-ring{border-width:5px}
@@ -629,7 +633,7 @@
       <button class="btn-primary" id="primaryBtn" type="button">下一位客人（隨機焙度）</button>
       <a class="btn-ghost" href="https://daokachu.com/" target="_blank" rel="noopener">回官網逛逛</a>
     </div>
-    <div class="result-foot">逗珈手咖啡 · 接單鮮烘，新鮮喝得到<br><a href="https://daokachu.com/" target="_blank" rel="noopener">daokachu.com</a> · 版次 202612271411<br>快速下單 JSON 版次：<span id="menuVersion">待確認</span></div>
+    <div class="result-foot">逗珈手咖啡 · 接單鮮烘，新鮮喝得到<br><a href="https://daokachu.com/" target="_blank" rel="noopener">daokachu.com</a> · 版次 202612271420<br>快速下單 JSON 版次：<span id="menuVersion">待確認</span></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
