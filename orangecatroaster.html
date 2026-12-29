@@ -772,7 +772,7 @@
       <button class="btn-primary" id="primaryBtn" type="button">下一位客人（隨機焙度）</button>
       <a class="btn-ghost" href="https://daokachu.com/" target="_blank" rel="noopener">回官網逛逛</a>
     </div>
-    <div class="result-foot">逗珈手咖啡 · 接單鮮烘，新鮮喝得到<br><a href="https://daokachu.com/" target="_blank" rel="noopener">daokachu.com</a> · 版次 202612271435<br>快速下單 JSON 版次：<span id="menuVersion">待確認</span></div>
+    <div class="result-foot">逗珈手咖啡 · 接單鮮烘，新鮮喝得到<br><a href="https://daokachu.com/" target="_blank" rel="noopener">daokachu.com</a> · 版次 202612291958<br>快速下單 JSON 版次：<span id="menuVersion">待確認</span></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -848,6 +848,7 @@ function fetchPlayCount(action,retried){
 function loadPlayCount(){ fetchPlayCount("get"); }
 function bumpPlayCount(){ fetchPlayCount("inc"); }
 /* 快速下單商品 JSON：開頁就公開讀 ?menu=1（與風味豆選器同法，GitHub 公開頁也能讀），
+   先 fetch、失敗重試一次、再退 JSONP script+callback 備援（端點支援 callback）；
    成績表推薦商品與最下方 JSON 版次都用這同一份回應；讀不到顯示「待確認」，不退回寫死清單、不擋遊戲。 */
 var MENU_URL="https://script.google.com/macros/s/AKfycbzBakwRnuMz1DPfDqyxwm25zRng0OkzHI0HuHCkvchjGHtfx5qck0Oke2Z0S3IHSQeL/exec?menu=1";
 var menuItems=null; /* null = 尚未讀到／讀不到 */
@@ -857,8 +858,47 @@ function escHTML(s){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
   });
 }
+function applyMenuData(data){
+  var v=data&&data.version?String(data.version):"";
+  if(/^[0-9A-Za-z._-]+$/.test(v)) $("menuVersion").textContent=v;
+  if(data&&Array.isArray(data.items)){
+    menuItems=data.items.filter(function(it){
+      return it&&typeof it.name==="string"&&it.name;
+    }).map(function(it){
+      return {
+        name:it.name,
+        category:typeof it.category==="string"?it.category:"",
+        options:Array.isArray(it.options)?it.options.filter(function(o){
+          return o&&typeof o.label==="string"&&o.label&&isFinite(Number(o.price));
+        }).map(function(o){ return {label:o.label,price:Number(o.price)}; }):[]
+      };
+    });
+    if(!menuItems.length) menuItems=null;
+  }
+  /* 玩家手快、JSON 晚到：成績表還開著就把推薦商品補上 */
+  if(menuItems&&lastResult&&els.modalBack.classList.contains("open")){
+    els.recommend.innerHTML=recommendHTML(lastResult.roast,lastResult.kind);
+    fitModal();
+  }
+  return !!menuItems;
+}
+function loadMenuJsonp(){
+  /* JSONP 備援：fetch 被跨網域擋住時，用 script 標籤 + callback 帶回同一份豆單 */
+  var cb="__daokachuCatMenuCb",done=false;
+  var script=document.createElement("script");
+  function cleanup(){
+    if(done) return; done=true;
+    try{ delete window[cb]; }catch(e){ window[cb]=undefined; }
+    if(script.parentNode) script.parentNode.removeChild(script);
+  }
+  window[cb]=function(data){ cleanup(); applyMenuData(data); };
+  script.onerror=function(){ cleanup(); /* 仍失敗保留「待確認」，不擋遊戲 */ };
+  script.src=MENU_URL+"&callback="+cb;
+  document.head.appendChild(script);
+  setTimeout(cleanup,10000);
+}
 function loadMenu(retried){
-  if(!window.fetch) return;
+  if(!window.fetch){ loadMenuJsonp(); return; }
   var controller=null,timer=null;
   try{
     controller=new AbortController();
@@ -871,30 +911,11 @@ function loadMenu(retried){
     if(!res.ok) throw new Error("menu "+res.status);
     return res.json();
   }).then(function(data){
-    var v=data&&data.version?String(data.version):"";
-    if(/^[0-9A-Za-z._-]+$/.test(v)) $("menuVersion").textContent=v;
-    if(data&&Array.isArray(data.items)){
-      menuItems=data.items.filter(function(it){
-        return it&&typeof it.name==="string"&&it.name;
-      }).map(function(it){
-        return {
-          name:it.name,
-          category:typeof it.category==="string"?it.category:"",
-          options:Array.isArray(it.options)?it.options.filter(function(o){
-            return o&&typeof o.label==="string"&&o.label&&isFinite(Number(o.price));
-          }).map(function(o){ return {label:o.label,price:Number(o.price)}; }):[]
-        };
-      });
-      if(!menuItems.length) menuItems=null;
-    }
-    /* 玩家手快、JSON 晚到：成績表還開著就把推薦商品補上 */
-    if(menuItems&&lastResult&&els.modalBack.classList.contains("open")){
-      els.recommend.innerHTML=recommendHTML(lastResult.roast,lastResult.kind);
-      fitModal();
-    }
+    if(!applyMenuData(data)) throw new Error("menu parse empty");
   }).catch(function(){
-    /* 只讀 JSON 失敗自動重試一次；仍失敗保留「待確認」，不擋遊戲 */
-    if(!retried) setTimeout(function(){loadMenu(true);},3000);
+    /* 只讀 JSON：fetch 失敗先重試一次，還是不行才退 JSONP 備援 */
+    if(!retried) setTimeout(function(){loadMenu(true);},800);
+    else loadMenuJsonp();
   })
   .then(function(){ if(timer) clearTimeout(timer); });
 }
